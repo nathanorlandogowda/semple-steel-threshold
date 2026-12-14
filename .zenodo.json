@@ -1,0 +1,21 @@
+{
+  "title": "Exact Linear Thresholds for Defining Binary Phylogenetic Trees with r-State Characters",
+  "description": "Results on Conjecture 7.1 and Problems 7.2 and 7.3 of Li and Long (arXiv:2606.06905, 2026) on the Semple-Steel threshold for defining binary phylogenetic trees with convex r-state characters. The paper proves the threshold n_r = 3r + 1 for every r >= 4, an equitable four-character theorem, and a logarithmic lower bound on balanced trees that answers Problem 7.2 in the negative. This is a preprint and has not been peer reviewed. The Lean 4 files check only the parts listed in the README; the remaining arguments are proved in the paper and tested by computer. AI tools were used to assist with the computations, verification code, and drafting. The author takes full responsibility for the content.",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "creators": [
+    {
+      "name": "Gowda, Nathan Orlando",
+      "affiliation": "Universitas Padjadjaran",
+      "orcid": "0009-0008-6953-8905"
+    }
+  ],
+  "license": "MIT",
+  "version": "v1.1",
+  "keywords": [
+    "phylogenetics",
+    "convex characters",
+    "defining sets",
+    "quartet closure"
+  ]
+}
