@@ -1,36 +1,23 @@
-# Exact Semple–Steel Thresholds for $r$-State Phylogenetic Characters
+# Exact Linear Thresholds for Defining Binary Phylogenetic Trees with $r$-State Characters
 
-Companion manuscript, Lean 4 formalization, and verification scripts for:
+Preprint and verification repository by Nathan Orlando Gowda (Universitas Padjadjaran), addressing Conjecture 7.1, Problem 7.2, and Problem 7.3 of Li and Long (`arXiv:2606.06905`, 2026) on the Semple–Steel threshold $n_r$ for defining binary phylogenetic trees with convex $r$-state characters.
 
-> **Nathan Orlando Gowda**, *Exact Linear Thresholds for Defining Binary Phylogenetic Trees with $r$-State Characters* (December 2026).
+## Verification Status Table
 
-## Main Results
+| Result in Paper | Status | Notes on Coverage |
+|---|---|---|
+| **Theorem 1** (Exact linear threshold $n_r = 3r + 1$ for all $r \ge 4$: $d_r(n) = \lceil(n-3)/(r-1)\rceil$ whenever $n \ge 3r+1$) | PROVEN BY HAND; CHECKED IN LEAN 4 (core combinatorics & closure); CHECKED BY COMPUTER | Parity-flipping balance DP, Even-Odd Slot lemma, even/odd-$k$ capacity theorems, threshold reduction (`BalancedPathColoring.lean`), and semidyadic closure soundness + caterpillar closure (`QuartetClosure.lean`) are formalized in Lean 4. Tree-decomposition assembly and algorithmic verification across random/extremal trees are proved in the paper and tested in Python (`verify_threshold.py`). |
+| **Theorem 2** (Equitable 4-character theorem for all $m \ge 1$ internal edges) | PROVEN BY HAND; CHECKED BY COMPUTER | Proved analytically in the paper and verified in Python. Not formalized in Lean. |
+| **Theorem 3** (Logarithmic lower bound $\Delta(\Gamma(Q)) \ge 4(h+1) = 4\log_2(m+3)-8$ on balanced double-binary trees $T_h$, disproving constant-degree existence in Problem 7.2) | PROVEN BY HAND; CHECKED IN LEAN 4 (depth lower bound); CHECKED BY COMPUTER | Depth lower bound formalized in `BalancedPathColoring.lean`; tree construction and full conflict-graph proof given in the paper and verified in Python. |
 
-Let $d_r(n)$ be the maximum, over all unrooted binary phylogenetic trees on $n$ leaves, of the minimum number of convex $r$-state characters required to uniquely define the tree, and let $n_r$ be the least threshold $N$ such that the Semple–Steel lower bound $d_r(n) = \lceil (n-3)/(r-1) \rceil$ holds for every $n \ge N$. Building on Bordewich–Semple (2015), Huber–Linz–Moulton–Semple (2024), Long–Wang (2025), and Li–Long (2026), we resolve all three open questions of Li and Long (`arXiv:2606.06905`):
+## Files
 
-1. **Exact Threshold ($n_r = 3r + 1$ for all $r \ge 4$):** Whenever $n \ge 3r + 1$, an explicit linear-time construction partitions the $m = n - 3$ internal edges of any binary phylogenetic tree into $k = \lceil m/(r-1) \rceil$ matchings of size at most $r - 1$ whose displayed $r$-state characters have semidyadic quartet closure equal to $\mathcal{Q}(T)$, uniquely defining $T$. This settles Conjecture 7.1 and Problem 7.3 with the sharp constant $C = 3$.
-2. **Equitable Four-Character Theorem:** Every binary phylogenetic tree with $m \ge 1$ internal edges admits an equitable 4-partition of its internal edges (block sizes in $\{\lfloor m/4 \rfloor, \lceil m/4 \rceil\}$) whose four displayed characters define $T$ via semidyadic closure, sharpening Huber–Moulton–Steel (2005).
-3. **Logarithmic Lower Bound for Edge-Quartet Conflict Graphs:** On balanced double-binary trees $T_h$ with $n = 2^{h+3}$ leaves ($m = 2^{h+3} - 3$), every edge-quartet certificate $Q$ satisfies $\Delta(\Gamma(Q)) \ge 4(h+1) = 4\log_2(m+3) - 8$, refuting Problem 7.2 and showing that the $O(\log m)$ conflict degree of Li–Long is asymptotically tight.
-
-## Repository Structure
-
-```
-paper/
-  semple_steel_threshold.tex   LaTeX source of the manuscript
-  semple_steel_threshold.pdf   Compiled PDF
-lean/
-  BalancedPathColoring.lean    Lean 4 formalization of the parity-flipping balance DP,
-                               Even-Odd Slot lemma, even/odd-k capacity theorems,
-                               threshold reduction, and Problem 7.2 depth lower bound
-  QuartetClosure.lean          Lean 4 formalization of semidyadic closure soundness and
-                               the universal caterpillar closure theorem
-code/
-  verify_threshold.py          Independent Python implementation and verification suite
-```
+- [`paper/semple_steel_threshold.tex`](paper/semple_steel_threshold.tex) and [`paper/semple_steel_threshold.pdf`](paper/semple_steel_threshold.pdf): Manuscript.
+- [`lean/BalancedPathColoring.lean`](lean/BalancedPathColoring.lean): Lean 4.36.0 core verification of the parity-flipping balance DP, Even-Odd Slot lemma, even/odd-$k$ capacity bounds, threshold reduction, and Problem 7.2 depth lower bound.
+- [`lean/QuartetClosure.lean`](lean/QuartetClosure.lean): Lean 4.36.0 core verification of semidyadic quartet closure soundness and the caterpillar closure theorem. Does **not** formalize the full general-tree graph data structure or the equitable 4-character theorem.
+- [`code/verify_threshold.py`](code/verify_threshold.py): Independent Python verification suite.
 
 ## Reproducing the Verification
-
-Requires Lean 4 (tested with `v4.36.0`) and Python 3:
 
 ```bash
 lean lean/BalancedPathColoring.lean
@@ -38,6 +25,8 @@ lean lean/QuartetClosure.lean
 python code/verify_threshold.py
 ```
 
-## License
+## License & Disclosure
 
-MIT License (see `LICENSE`).
+Released under the MIT License (see `LICENSE`).
+
+AI tools were used to assist with the computations, verification code, and drafting. The author takes full responsibility for the content.
