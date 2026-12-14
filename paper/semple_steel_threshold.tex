@@ -1,0 +1,527 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Eint}{E_0}
+\newcommand{\Qset}{\mathcal{Q}}
+\newcommand{\ceil}[1]{\left\lceil #1 \right\rceil}
+\newcommand{\floor}[1]{\left\lfloor #1 \right\rfloor}
+
+\title{Exact Linear Thresholds for Defining Binary Phylogenetic Trees with $r$-State Characters}
+
+\author{
+  Nathan Orlando Gowda\thanks{Digital Business Study Program, Faculty of Economics and Business, Universitas Padjadjaran, Indonesia. Email: \texttt{nathan25002@mail.unpad.ac.id}. ORCID: \texttt{0009-0008-6953-8905}.}
+}
+
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $d_r(n)$ be the maximum, over all unrooted binary phylogenetic trees with $n$ leaves, of the minimum number of convex $r$-state characters required to uniquely define the tree. Semple and Steel proved that $d_r(n) \ge \ceil{(n-3)/(r-1)}$, and Bordewich and Semple showed that for every fixed $r \ge 2$ equality holds for all $n \ge n_r$, yielding an explicit $O(r^5)$ upper bound on the threshold $n_r$. Recently, Li and Long improved this estimate to $3r+1 \le n_r \le \ceil{64(r-1)\log_2(r+1)}+3$ ($r \ge 4$) via logarithmic-degree linked quartet certificates and equitable coloring, and conjectured that $n_r = 3r+1$ for every $r \ge 4$.
+
+We settle all three open problems posed by Li and Long. First, we prove that $n_r = 3r + 1$ for every integer $r \ge 4$: whenever $n \ge 3r + 1$, an explicit linear-time construction partitions the $m = n - 3$ internal edges of any binary phylogenetic tree $T$ into $k = \ceil{m/(r-1)}$ matchings of size at most $r - 1$ whose displayed $r$-state characters have semidyadic quartet closure equal to $\Qset(T)$, and thus uniquely define $T$. This resolves both Conjecture~7.1 and Problem~7.3 with the sharp constant $C = 3$. As an immediate consequence of the $k = 4$ case, every binary phylogenetic tree admits an \emph{equitable} four-character defining set with block sizes in $\{\floor{m/4}, \ceil{m/4}\}$, strengthening the classical four-character theorem of Huber, Moulton, and Steel. Second, we refute Problem~7.2 by proving that on balanced double-binary trees with $m = 2^{h+3} - 3$ internal edges, every edge-quartet certificate $Q$ (linked or not) has conflict-graph maximum degree $\Delta(\Gamma(Q)) \ge 4(h+1) = 4\log_2(m+3) - 8$, establishing that logarithmic routing width is unavoidable for edge-quartet conflict coloring.
+\end{abstract}
+
+\noindent\textbf{Keywords:} phylogenetic tree, convex character, $r$-state character, Semple--Steel bound,\\
+semidyadic quartet closure, path decomposition.\\
+\textbf{MSC 2020:} 05C05, 05C15, 05C70, 92D15.
+
+% ============================================================================
+\section{Introduction}
+% ============================================================================
+
+A central problem in combinatorial phylogenetics is determining how few homoplasy-free discrete traits (convex characters) are required to uniquely specify an evolutionary tree~\cite{SempleSteel2003}. Formally, an unrooted \emph{binary phylogenetic $X$-tree} is a tree $T = (V, E)$ whose leaf set is bijectively labelled by a finite taxon set $X$ of size $n = |X| \ge 4$ and whose internal vertices all have degree $3$. Deleting all $n$ pendant edges yields the \emph{internal tree} $H = H(T)$, a tree on $n - 2$ vertices with $m = n - 3$ internal edges $\Eint(T) = E(H)$ and maximum degree $\Delta(H) \le 3$.
+
+A \emph{character} $\chi$ on $X$ is a partition of $X$ into non-empty \emph{states}, and is an \emph{$r$-state character} if it uses at most $r$ states. A character $\chi$ is \emph{convex} on $T$ if the minimal subtrees spanned by distinct states are pairwise vertex-disjoint. Equivalently, for any edge subset $B \subseteq \Eint(T)$, the character $\chi_B$ whose states are the leaf sets of the connected components of $T - B$ is convex on $T$ and has $|B| + 1$ states. A collection $\mathcal{C}$ of characters \emph{defines} $T$ if $T$ is the unique binary phylogenetic $X$-tree (up to isomorphism) on which every character in $\mathcal{C}$ is convex.
+
+When the number of states is unrestricted, Huber, Moulton, and Steel~\cite{HuberMoultonSteel2005} proved that four convex characters suffice to define any binary phylogenetic tree, while Huber, Linz, Moulton, and Semple~\cite{HuberLinzMoultonSemple2024} characterized the trees definable by at most three characters as precisely those containing no internal subtree isomorphic to the $12$-leaf \emph{snowflake}. When the state count is bounded by a fixed integer $r \ge 2$, Semple and Steel~\cite{SempleSteel2002} established the fundamental lower bound
+\begin{equation}\label{eq:ss-bound}
+  d_r(n) \;\ge\; \ceil{\frac{n - 3}{r - 1}},
+\end{equation}
+where $d_r(n)$ denotes the maximum, over all binary phylogenetic trees on $n$ leaves, of the minimum cardinality of a defining set of $r$-state characters. Bordewich and Semple~\cite{BordewichSemple2015} proved that equality in~\eqref{eq:ss-bound} holds eventually for every fixed $r$: the threshold
+\[
+  n_r \;=\; \min\left\{\, N : d_r(n) = \ceil{\frac{n - 3}{r - 1}} \text{ for all } n \ge N \,\right\}
+\]
+is finite, with $n_4 = 13$ and an implicit $O(r^5)$ upper bound. Long and Wang~\cite{LongWang2025} subsequently determined $n_3 = 8$ and $n_5 = 16$ via inductive case analysis, and Wang~\cite{Wang2026} recently settled the next individual case $n_6 = 19$. Most recently, Li and Long~\cite{LiLong2026} constructed logarithmic-conflict linked quartet certificates and applied the Hajnal--Szemer\'edi equitable coloring theorem to establish
+\[
+  3r + 1 \;\le\; n_r \;\le\; \ceil{64(r - 1)\log_2(r + 1)} + 3 \qquad (r \ge 4),
+\]
+where the lower bound $n_r \ge 3r + 1$ follows from embedding the $12$-leaf snowflake in a $3r$-leaf tree (for which $\ceil{(3r-3)/(r-1)} = 3$). They posed three open problems~\cite[Section~7]{LiLong2026}:
+\begin{enumerate}[label=(\roman*)]
+  \item \textbf{Conjecture~7.1:} Does $n_r = 3r + 1$ hold for every $r \ge 4$, with an explicit construction of $\ceil{(n-3)/(r-1)}$ defining $r$-state characters whenever $n \ge 3r + 1$?
+  \item \textbf{Problem~7.2:} Does every binary phylogenetic tree admit a linked edge-quartet certificate whose conflict graph has bounded maximum degree?
+  \item \textbf{Problem~7.3:} Does there exist an absolute constant $C$ such that whenever $m = |\Eint(T)| \ge C(r-1)+1$, the internal edges $\Eint(T)$ can be partitioned into $\ceil{m/(r-1)}$ blocks of size at most $r - 1$ whose displayed characters have semidyadic quartet closure equal to $\Qset(T)$?
+\end{enumerate}
+
+\subsection*{Main Results}
+
+We resolve all three questions completely.
+
+\begin{theorem}[Exact Semple--Steel Threshold]\label{thm:main}
+For every integer $r \ge 4$,
+\[
+  n_r \;=\; 3r + 1.
+\]
+More precisely, for every binary phylogenetic $X$-tree $T$ on $n \ge 3r + 1$ leaves ($m = n - 3$ internal edges), there is an explicit linear-time construction that partitions $\Eint(T)$ into $k = \ceil{m/(r-1)}$ matchings $B_0, \dots, B_{k-1}$ of $H(T)$, each of size at most $r - 1$, such that the semidyadic quartet closure of $\bigcup_{c=0}^{k-1} \Qset(\chi_{B_c})$ equals $\Qset(T)$. In particular, the $k$ displayed $r$-state characters $\{\chi_{B_0}, \dots, \chi_{B_{k-1}}\}$ uniquely define $T$.
+\end{theorem}
+
+Theorem~\ref{thm:main} simultaneously proves Conjecture~7.1 and answers Problem~7.3 affirmatively with the best possible constant $C = 3$ (sharp because $m = 3(r-1)$ fails on any $3r$-leaf tree containing an internal snowflake). Moreover, setting $k = 4$ in our even-$k$ construction yields a balanced strengthening of the Huber--Moulton--Steel four-character theorem~\cite{HuberMoultonSteel2005}:
+
+\begin{corollary}[Equitable Four-Character Theorem]\label{cor:eq4}
+Every binary phylogenetic $X$-tree $T$ with $m = |\Eint(T)| \ge 1$ internal edges admits an equitable partition $\Eint(T) = B_0 \sqcup B_1 \sqcup B_2 \sqcup B_3$ into four matchings of $H(T)$ with $|B_c| \in \{\floor{m/4}, \ceil{m/4}\}$ for all $c \in \{0,1,2,3\}$, whose four displayed characters have semidyadic closure equal to $\Qset(T)$ and therefore define $T$.
+\end{corollary}
+
+In contrast, we show that the conflict-graph approach of Problem~7.2 cannot achieve bounded maximum degree:
+
+\begin{theorem}[Logarithmic Obstruction for Edge-Quartet Conflict Graphs]\label{thm:p72}
+For every integer $h \ge 1$, there exists a binary phylogenetic tree $T_h$ on $n = 2^{h+3}$ leaves ($m = 2^{h+3} - 3$ internal edges) such that for \emph{every} edge-quartet certificate $Q = \{q_e : e \in \Eint(T_h)\}$ (whether linked or not), the conflict graph $\Gamma(Q)$ satisfies
+\[
+  \Delta(\Gamma(Q)) \;\ge\; 4(h + 1) \;=\; 4\log_2(m + 3) - 8.
+\]
+Consequently, Problem~7.2 has a negative answer, and the $O(\log m)$ conflict degree of~\cite{LiLong2026} is asymptotically optimal.
+\end{theorem}
+
+\subsection*{Overview of the Proof}
+
+Why does $n_r = 3r + 1$ hold uniformly for all $r \ge 4$ without casework on $r$? Notice that $n \ge 3r + 1$ is equivalent to $m \ge 3(r-1) + 1$, which is equivalent to $k = \ceil{m/(r-1)} \ge 4$. Rather than coloring a global conflict graph of quartets (whose degree must grow logarithmically by Theorem~\ref{thm:p72}), we decompose the internal tree $H(T)$ into edge-disjoint paths whose color palettes alternate between disjoint color sets:
+\begin{enumerate}[label=\arabic*.]
+  \item \emph{Exact parity balance} (Section~\ref{sec:balance}): Using a six-line bottom-up dynamic program on any rooted subtree of $H(T)$, we allow paths to terminate and flip parity not only at degree-$3$ branchings (where one child continues and the other flips) but also at degree-$2$ vertices of $H(T)$ (each of which carries a pendant leaf of $T$). This forces the total number of Even-parity edges and Odd-parity edges to be \emph{exactly} $\ceil{m/2}$ and $\floor{m/2}$ for every binary tree topology.
+  \item \emph{Even $k = 2s \ge 4$}: Splitting $k$ colors into two disjoint palettes of size $s$ and cycling each palette across the Even and Odd paths immediately bounds every color class by $\ceil{\ceil{m/2}/s} = \ceil{m/k} \le r - 1$.
+  \item \emph{Odd $k = 2s + 1 \ge 5$} (Section~\ref{sec:odd}): Because a full binary tree with no degree-$2$ internal vertices has a rigid $\ceil{m/2} : \floor{m/2}$ parity split, two global palettes of sizes $s+1$ and $s$ cannot accommodate $m = (2s+1)q$. Instead, we root $H(T)$ at a centroid vertex $v^*$ with branches $H_1, H_2, H_3$ ($m_1 \ge m_2 \ge m_3$, $m_1 \le \ceil{m/2}$), partition the $2s + 1$ colors into five groups $G_0, G_1, G_2, G_3, G_4$ of sizes $1, s-1, 1, s-1, 1$, assign disjoint Even/Odd palettes inside each branch so the three root-edge colors avoid the other branches' Even palettes, and distribute the Odd edges via a closed-form interval-clamp allocation combined with an elementary Even--Odd Slot path-coloring lemma.
+  \item \emph{Top-down path gluing} (Section~\ref{sec:closure}): We prove via elementary strong induction on caterpillar spans and top-down induction on the rooted tree of paths that the displayed characters of both constructions generate all of $\Qset(T)$ under semidyadic closure alone.
+\end{enumerate}
+
+% ============================================================================
+\section{Preliminaries}
+% ============================================================================
+
+Let $T$ be an unrooted binary phylogenetic $X$-tree with $|X| = n \ge 4$, internal tree $H = H(T)$, and internal edge set $\Eint(T) = E(H)$ of cardinality $m = n - 3$. Every vertex $v \in V(H)$ has degree $3$ in $T$, hence degree $\deg_H(v) \in \{1, 2, 3\}$ in $H$:
+\begin{itemize}[nosep]
+  \item if $\deg_H(v) = 1$, then $v$ is incident to two pendant leaves of $T$ (a cherry);
+  \item if $\deg_H(v) = 2$, then $v$ is incident to exactly one pendant leaf of $T$;
+  \item if $\deg_H(v) = 3$, then $v$ is incident to no pendant leaves of $T$.
+\end{itemize}
+
+A \emph{quartet} $ab \mid cd$ on four distinct leaves $a, b, c, d \in X$ is \emph{displayed} by $T$ if the path $P_T(a, b)$ is edge-disjoint from $P_T(c, d)$; let $\Qset(T)$ be the set of all quartets displayed by $T$. For a character $\chi$ on $X$, let $\Qset(\chi)$ denote the set of quartets $ab \mid cd$ such that $a, b$ lie in one state of $\chi$ and $c, d$ lie in another state of $\chi$. Clearly, if $\chi$ is convex on a binary phylogenetic $X$-tree $T'$, then $\Qset(\chi) \subseteq \Qset(T')$.
+
+\begin{definition}[Semidyadic Closure]
+Given a set $Q_0 \subseteq \Qset(T)$, its \emph{semidyadic closure} $\overline{Q_0}$ is the smallest quartet set containing $Q_0$ and closed under quartet symmetries ($ab \mid cd = ba \mid cd = cd \mid ab$) and the two dyadic inference rules on five distinct leaves $a,b,c,d,e \in X$:
+\begin{align}
+  ab \mid cd \in Q \;\text{ and }\; ab \mid ce \in Q &\;\Longrightarrow\; ab \mid de \in Q, \tag{D1} \\
+  ab \mid cd \in Q \;\text{ and }\; ac \mid de \in Q &\;\Longrightarrow\; ab \mid ce,\; ab \mid de,\; bc \mid de \in Q. \tag{D2}
+\end{align}
+\end{definition}
+
+Rules (D1) and (D2) are sound on every phylogenetic tree (indeed, on any compatible split system): if $T'$ displays $Q_0$, then $T'$ displays $\overline{Q_0}$. Since $\Qset(T)$ uniquely determines $T$~\cite{SempleSteel2003}, any collection $\mathcal{C}$ of characters convex on $T$ with $\overline{\bigcup_{\chi \in \mathcal{C}} \Qset(\chi)} = \Qset(T)$ automatically defines $T$.
+
+We also recall the linked-quartet criterion~\cite{Steel1992,LiLong2026}: a set $Q = \{q_e : e \in \Eint(T)\}$ is a \emph{linked edge-quartet certificate} for $T$ if each $q_e \in \Qset(T)$ distinguishes $e$ (deleting $e$ separates the two pairs of $q_e$), and whenever $e, f \in \Eint(T)$ share an endpoint, $q_e$ and $q_f$ share three leaves and distinguish $e$ and $f$ in the induced $5$-leaf subtree. We record the following elementary closure fact.
+
+\begin{lemma}[Universal Caterpillar Closure]\label{lem:cat}
+Let $Y = \{y_0, y_1, \dots, y_{L+2}\}$ ($L \ge 1$) be the ordered leaf set of a binary caterpillar tree $T_Y$ (so $y_a y_b \mid y_c y_d \in \Qset(T_Y)$ whenever $a < b < c < d$). If $Q$ is semidyadically closed and contains the $L$ consecutive quartets
+\[
+  y_t y_{t+1} \mid y_{t+2} y_{t+3} \in Q \qquad (0 \le t \le L - 1),
+\]
+then $Q$ contains every quartet of $\Qset(T_Y)$.
+\end{lemma}
+
+\begin{proof}
+We prove $y_a y_b \mid y_c y_d \in Q$ for all $0 \le a < b < c < d \le L + 2$ by strong induction on the span $d - a \ge 3$. For the base case $d - a = 3$, we have $(b, c, d) = (a+1, a+2, a+3)$, which is one of the given local quartets. Now assume $d - a \ge 4$. At least one gap among $b - a$, $c - b$, and $d - c$ is at least $2$:
+\begin{itemize}[nosep]
+  \item If $a + 1 < b$, set $x = a + 1$. By induction on smaller spans, $y_a y_x \mid y_b y_c \in Q$ (span $c - a < d - a$) and $y_x y_b \mid y_c y_d \in Q$ (span $d - x < d - a$). Applying~(D2) to $y_x y_a \mid y_b y_c$ and $y_x y_b \mid y_c y_d$ yields $y_a y_b \mid y_c y_d \in Q$.
+  \item If $b + 1 < c$, set $x = b + 1$. By induction, $y_a y_b \mid y_x y_c \in Q$ and $y_b y_x \mid y_c y_d \in Q$. Applying~(D2) to $y_b y_a \mid y_x y_c$ and $y_b y_x \mid y_c y_d$ yields $y_b y_a \mid y_c y_d \in Q$.
+  \item If $c + 1 < d$, set $x = c + 1$. By induction, $y_a y_b \mid y_c y_x \in Q$ and $y_b y_c \mid y_x y_d \in Q$. Applying~(D2) to $y_b y_a \mid y_c y_x$ and $y_b y_c \mid y_x y_d$ yields $y_b y_a \mid y_c y_d \in Q$. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{lemma}[Tree Gluing under Semidyadic Closure]\label{lem:glue}
+Let $T$ be a binary phylogenetic $X$-tree, let $Y_1, Y_2 \subseteq X$ be two leaf subsets with $|Y_1|, |Y_2| \ge 4$, and suppose there is an internal vertex $v_0$ of $T$ whose three incident branches $A, B, C$ satisfy:
+\begin{enumerate}[label=(\alph*),nosep]
+  \item $Y_1 \cap A \neq \emptyset$, $Y_1 \cap B \neq \emptyset$, and $Y_1 \cap C = \{\ell\}$ is a single leaf;
+  \item $Y_2 \cap A = \{z_1\} \subseteq Y_1 \cap A$, $Y_2 \cap B = \{z_2\} \subseteq Y_1 \cap B$, and $\ell \in Y_2 \cap C$.
+\end{enumerate}
+If a semidyadically closed quartet set $Q \subseteq \Qset(T)$ contains both $\Qset(T|_{Y_1})$ and $\Qset(T|_{Y_2})$, then $Q$ contains $\Qset(T|_{Y_1 \cup Y_2})$.
+\end{lemma}
+
+\begin{proof}
+Let $Y = Y_1 \cup Y_2$, and write $C_2 = Y_2 \cap C$ (so $Y = (Y_1 \setminus \{\ell\}) \sqcup C_2$, with $Y_1 \cap A \subseteq A$, $Y_1 \cap B \subseteq B$, and $C_2 \subseteq C$). Consider any quartet $q \in \Qset(T|_Y)$ on four distinct leaves of $Y$, classified by how many of its four leaves lie in $C_2$:
+\begin{itemize}[nosep]
+  \item \emph{Zero or one leaf in $C_2$:} If $q$ uses no leaf of $C_2$, then $q \in \Qset(T|_{Y_1}) \subseteq Q$. If $q = x y \mid w c$ with $c \in C_2$ and $x, y, w \in Y_1 \setminus \{\ell\}$: if $c = \ell$ then $q \in \Qset(T|_{Y_1}) \subseteq Q$. Otherwise $c \neq \ell$, and we know $x y \mid w \ell \in \Qset(T|_{Y_1}) \subseteq Q$ and $c \ell \mid z_1 z_2 \in \Qset(T|_{Y_2}) \subseteq Q$. We first show that for every $u, v \in Y_1 \setminus \{\ell\}$ (distinct) and every $c \in C_2 \setminus \{\ell\}$, $c \ell \mid u v \in Q$:
+  \begin{enumerate}[label=\arabic*.,nosep]
+    \item If $u \in A$ and $v \in B$: when $u \neq z_1$, we have $\ell z_2 \mid u z_1 \in \Qset(T|_{Y_1})$? More cleanly: in $T|_{Y_1}$, $z_1$ and $u$ are both in $A$, while $\ell \in C$ and $z_2 \in B$, so $u z_1 \mid \ell z_2 \in \Qset(T|_{Y_1}) \subseteq Q$. Applying~(D2) to $c \ell \mid z_2 z_1$ and $\ell z_2 \mid z_1 u$ gives $c \ell \mid z_2 u \in Q$! Similarly, if $v \in B \setminus \{z_2\}$, $v z_2 \mid \ell u \in \Qset(T|_{Y_1}) \subseteq Q$, and applying~(D2) to $c \ell \mid u z_2$ and $\ell u \mid z_2 v$ gives $c \ell \mid u v \in Q$.
+    \item If $u, v \in A$ (both in $A$): by Step~1 we have $c \ell \mid u z_2 \in Q$ and $c \ell \mid v z_2 \in Q$; applying~(D1) yields $c \ell \mid u v \in Q$. Symmetrically if $u, v \in B$, Step~1 gives $c \ell \mid z_1 u, c \ell \mid z_1 v \in Q$ and~(D1) yields $c \ell \mid u v \in Q$.
+  \end{enumerate}
+  Thus $c \ell \mid u v \in Q$ for ALL distinct $u, v \in Y_1 \setminus \{\ell\}$ and all $c \in C_2 \setminus \{\ell\}$! Now return to $q = x y \mid w c$: we have $x y \mid w \ell \in \Qset(T|_{Y_1}) \subseteq Q$ and $c \ell \mid x y \in Q$ (just proved!). By~(D1) on $x y \mid \ell w$ and $x y \mid \ell c$, we obtain $x y \mid w c \in Q$!
+  \item \emph{Two leaves in $C_2$:} Let $c_1, c_2 \in C_2$ and $u, v \in Y_1 \setminus \{\ell\}$ be distinct. The unique split topology on $\{c_1, c_2, u, v\}$ is $c_1 c_2 \mid u v$. If $\ell \in \{c_1, c_2\}$, we already proved $c_1 c_2 \mid u v \in Q$ above! If $\ell \notin \{c_1, c_2\}$, we have both $c_1 \ell \mid u v \in Q$ and $c_2 \ell \mid u v \in Q$; applying~(D1) yields $c_1 c_2 \mid u v \in Q$.
+  \item \emph{Three leaves in $C_2$:} Let $c_1, c_2, c_3 \in C_2$ and $u \in Y_1 \setminus \{\ell\}$ with $c_1 c_2 \mid c_3 u \in \Qset(T|_Y)$. Since $u, z_1, z_2 \notin C$, $c_1 c_2 \mid c_3 z_1 \in \Qset(T|_{Y_2}) \subseteq Q$ and $c_1 c_2 \mid c_3 z_2 \in \Qset(T|_{Y_2}) \subseteq Q$. If $u \in \{z_1, z_2\}$, we are done. Otherwise, pick $z \in \{z_1, z_2\}$ on the opposite side of $v_0$ from $u$ (if $u \in A$, take $z = z_2 \in B$; if $u \in B$, take $z = z_1 \in A$). We have $c_1 c_2 \mid c_3 z \in Q$ and $c_1 c_2 \mid z u \in Q$ (from the two-leaves case above!). Applying~(D1) to $c_1 c_2 \mid z c_3$ and $c_1 c_2 \mid z u$ yields $c_1 c_2 \mid c_3 u \in Q$.
+  \item \emph{Four leaves in $C_2$:} Then $q \in \Qset(T|_{Y_2}) \subseteq Q$ directly. \qedhere
+\end{itemize}
+\end{proof}
+
+% ============================================================================
+\section{Balanced Parity-Flipping Decomposition and Path Coloring}\label{sec:balance}
+% ============================================================================
+
+Let $T_v$ be a rooted subtree of $H(T)$ with maximum degree at most $3$, including its root edge $e_v = (p(v), v)$. Thus every vertex $u \in V(T_v)$ (below $p(v)$) has $0$, $1$, or $2$ children in $T_v$, corresponding to $\deg_H(u) = 1$, $2$, or $3$, respectively.
+
+\begin{definition}[Valid Parity Plan]
+A \emph{valid parity plan} on $T_v$ assigns each edge of $T_v$ a parity in $\{\mathrm{Even}, \mathrm{Odd}\}$ (starting with the root edge $e_v$ assigned a prescribed parity) such that:
+\begin{itemize}[nosep]
+  \item at every vertex $u$ with $2$ children ($\deg_H(u) = 3$), strictly one child edge receives the same parity as $u$'s incoming edge and the other child edge receives the opposite parity;
+  \item at every vertex $u$ with $1$ child ($\deg_H(u) = 2$, so $u$ carries a pendant leaf of $T$), the child edge may receive either the same parity or the opposite parity.
+\end{itemize}
+\end{definition}
+
+In any valid parity plan, the maximal connected components of $\mathrm{Even}$ edges and $\mathrm{Odd}$ edges are edge-disjoint directed paths partitioning $E(T_v)$, forming a rooted tree of paths in which every path terminates at a vertex of degree $1$ or $2$ in $H(T)$ (hence carrying at least one pendant leaf of $T$).
+
+\begin{lemma}[Balanced Parity-Flipping Lemma]\label{lem:balance}
+Every rooted subtree $T_v$ of $H(T)$ with $m' = |E(T_v)| \ge 1$ edges admits a linear-time computable valid parity plan with root edge $\mathrm{Even}$ in which the numbers of $\mathrm{Even}$ and $\mathrm{Odd}$ edges are exactly
+\[
+  |\mathcal{E}(T_v)| \;=\; \ceil{\frac{m'}{2}} \qquad\text{and}\qquad |\mathcal{O}(T_v)| \;=\; \floor{\frac{m'}{2}}.
+\]
+\end{lemma}
+
+\begin{proof}
+We prove by bottom-up induction on $m' = |E(T_v)|$ that $T_v$ admits a valid parity plan (with root edge $\mathrm{Even}$) satisfying $d(T_v) \coloneqq |\mathcal{E}(T_v)| - |\mathcal{O}(T_v)| \in \{0, 1\}$. Since $|\mathcal{E}(T_v)| + |\mathcal{O}(T_v)| = m'$, this immediately forces $|\mathcal{E}(T_v)| = \ceil{m'/2}$ and $|\mathcal{O}(T_v)| = \floor{m'/2}$.
+\begin{enumerate}[label=\arabic*.,nosep]
+  \item \emph{$0$ children ($m' = 1$):} The single root edge is $\mathrm{Even}$, so $d(T_v) = 1 \in \{0, 1\}$.
+  \item \emph{$1$ child $c$:} By induction, $T_c$ has a plan with $d(T_c) \in \{0, 1\}$. If $d(T_c) = 0$, keep the same parity on $(v, c)$, giving $d(T_v) = 1 + d(T_c) = 1$. If $d(T_c) = 1$, flip parity on $(v, c)$ (swapping Even and Odd inside $T_c$), giving $d(T_v) = 1 - d(T_c) = 0$.
+  \item \emph{$2$ children $c_1, c_2$:} By induction, $d(T_{c_1}), d(T_{c_2}) \in \{0, 1\}$. If $d(T_{c_1}) = d(T_{c_2})$, continue parity into $T_{c_1}$ and flip into $T_{c_2}$, giving $d(T_v) = 1 + d(T_{c_1}) - d(T_{c_2}) = 1$. Otherwise one equals $0$ and the other equals $1$; continue parity into the child with $d = 0$ and flip into the child with $d = 1$, giving $d(T_v) = 1 + 0 - 1 = 0$. \qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{lemma}[Even--Odd Slot Lemma]\label{lem:slot}
+Let $\mathcal{P}$ be a finite collection of edge-disjoint paths with total edge count $N = \sum_{P \in \mathcal{P}} |E(P)| \ge 1$, and let $n_1 \ge n_2 \ge \dots \ge n_t \ge 0$ be integers with $\sum_{j=1}^t n_j = N$ and $n_1 \le \ceil{N/2}$. Then the edges of $\mathcal{P}$ can be colored in $O(N)$ time using color $j$ exactly $n_j$ times so that no two adjacent edges on the same path receive the same color.
+\end{lemma}
+
+\begin{proof}
+Concatenate the edges of all paths in $\mathcal{P}$ into a sequence $e_0, e_1, \dots, e_{N-1}$ preserving the order along each path, and set $h = \ceil{N/2}$. Map each position $i \in \{0, \dots, N-1\}$ to a slot $\sigma(i) \in \{0, \dots, N-1\}$ by
+\[
+  \sigma(i) \;=\; \begin{cases} i/2 & \text{if } i \text{ is even}, \\ h + \floor{i/2} & \text{if } i \text{ is odd}. \end{cases}
+\]
+Partition the slots $\{0, \dots, N-1\}$ into contiguous blocks $[a_j, b_j]$ of lengths $n_1, n_2, \dots, n_t$ in non-increasing order, and assign edge $e_i$ the color $j$ whose block contains $\sigma(i)$. Clearly $\sigma$ is a bijection, so color $j$ is used $n_j$ times.
+
+Suppose for contradiction that two consecutive positions $i$ and $i + 1$ ($0 \le i \le N - 2$) lie in the same block $[a_j, b_j]$.
+\begin{itemize}[nosep]
+  \item If $i = 2r$ is even, then $\sigma(i) = r$ and $\sigma(i+1) = h + r$, so $n_j = b_j - a_j + 1 \ge (h + r) - r + 1 = h + 1$, contradicting $n_j \le n_1 \le h$.
+  \item If $i = 2r + 1$ is odd, then $\sigma(i+1) = r + 1 \le h - 1$ and $\sigma(i) = h + r \ge h$, so $a_j \le r + 1 \le h - 1$ and $b_j \ge h + r \ge h$. Hence $n_j = b_j - a_j + 1 \ge (h + r) - (r + 1) + 1 = h$. Since $n_j \le n_1 \le h$, we must have $n_j = n_1 = h$. If $j = 1$, then $a_1 = 0$ and $b_1 = h - 1$, contradicting $b_1 \ge h$. If $j \ge 2$, then $a_j \ge n_1 = h$, contradicting $a_j \le h - 1$.
+\end{itemize}
+Thus consecutive edges in $e_0, \dots, e_{N-1}$—and in particular adjacent edges on every path $P \in \mathcal{P}$—always receive distinct colors.
+\end{proof}
+
+% ============================================================================
+\section{Construction and Capacity Bounds for Even and Odd $k$}\label{sec:odd}
+% ============================================================================
+
+Let $r \ge 4$ and $n \ge 3r + 1$, and set $m = n - 3$, $q = r - 1 \ge 3$, and $k = \ceil{m/q}$. Since $m \ge 3q + 1$, we have $k \ge 4$ and $m \le k q$.
+
+\subsection{Even $k = 2s$ ($s \ge 2$)}
+
+Root $H(T)$ at any leaf $r_0$ of $H(T)$ (so $r_0$ has degree $1$ in $H$ and carries two pendant leaves of $T$), and apply Lemma~\ref{lem:balance} to obtain a valid parity plan $E(H) = \mathcal{E} \sqcup \mathcal{O}$ with $|\mathcal{E}| = \ceil{m/2}$ and $|\mathcal{O}| = \floor{m/2}$. Split the $2s$ colors into two disjoint palettes $\mathcal{P}_E = \{0, \dots, s-1\}$ and $\mathcal{P}_O = \{s, \dots, 2s-1\}$. Concatenate the paths of $\mathcal{E}$ in order and color edge $t$ with $t \bmod s$; concatenate the paths of $\mathcal{O}$ and color edge $t$ with $s + (t \bmod s)$.
+
+Since $s \ge 2$, consecutive edges along every path receive distinct colors, and because $\mathcal{P}_E \cap \mathcal{P}_O = \emptyset$, every color class $B_c$ is a matching of $H(T)$. Moreover, for every $c \in \{0, \dots, 2s-1\}$,
+\[
+  |B_c| \;\le\; \ceil{\frac{\ceil{m/2}}{s}} \;=\; \ceil{\frac{m}{2s}} \;=\; \ceil{\frac{m}{k}} \;\le\; q,
+\]
+and in fact $\max_c |B_c| - \min_c |B_c| \le 1$ (exact equitability!). In particular, setting $k = 4$ ($s = 2$) works for \emph{every} $m \ge 1$ without requiring $m \ge 10$, giving Corollary~\ref{cor:eq4} once semidyadic closure is established in Section~\ref{sec:closure}.
+
+\subsection{Odd $k = 2s + 1$ ($s \ge 2$)}
+
+We first locate a centroid vertex $v^* \in V(H)$ whose incident branches $H_1, H_2, H_3$ (each including its edge incident to $v^*$, with $H_3 = \emptyset$ if $\deg_H(v^*) = 2$) have edge counts $m_1 \ge m_2 \ge m_3 \ge 0$, $m_1 + m_2 + m_3 = m \le (2s+1)q$, and $m_1 \le \ceil{m/2}$ (i.e., $2m_1 \le m + 1$). Such a vertex exists by standard centroid descent: starting from any vertex $v$, if a branch along $(v, u)$ has $> \ceil{m/2}$ edges, stepping to $u$ strictly decreases the maximum branch edge count.
+
+Apply Lemma~\ref{lem:balance} independently to each non-empty branch $H_i$ rooted at $v^*$, decomposing $E(H_i) = \mathcal{E}_i \sqcup \mathcal{O}_i$ with
+\[
+  e_i \coloneqq |\mathcal{E}_i| = \ceil{\frac{m_i}{2}}, \qquad o_i \coloneqq |\mathcal{O}_i| = \floor{\frac{m_i}{2}} \qquad (i = 1, 2, 3),
+\]
+and let $c_i \coloneqq \ceil{o_i/2}$. Partition the $2s + 1$ colors $\{0, 1, \dots, 2s\}$ into five disjoint groups:
+\[
+  G_0 = \{0\}, \quad G_1 = \{1, \dots, s-1\}, \quad G_2 = \{s\}, \quad G_3 = \{s+1, \dots, 2s-1\}, \quad G_4 = \{2s\}.
+\]
+Assign the Even and Odd palettes of the three branches as follows:
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Branch & Even palette $\operatorname{pal}(\mathcal{E}_i)$ (size $s$) & Odd palette $\operatorname{pal}(\mathcal{O}_i)$ (size $s+1$) \\
+\midrule
+$H_1$ (largest, $m_1$)  & $G_2 \cup G_3$ (root edge colored $s \in G_2$) & $G_0 \cup G_1 \cup G_4$ \\
+$H_2$ (medium, $m_2$)   & $G_0 \cup G_1$ (root edge colored $0 \in G_0$) & $G_2 \cup G_3 \cup G_4$ \\
+$H_3$ (smallest, $m_3$) & $G_4 \cup G_1$ (root edge colored $2s \in G_4$) & $G_0 \cup G_2 \cup G_3$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Observe three structural properties:
+\begin{enumerate}[label=(P\arabic*),nosep]
+  \item Within each branch $H_i$, $\operatorname{pal}(\mathcal{E}_i) \cap \operatorname{pal}(\mathcal{O}_i) = \emptyset$.
+  \item The three root-edge colors $s \in G_2$, $0 \in G_0$, and $2s \in G_4$ satisfy $s \notin \operatorname{pal}(\mathcal{E}_2) \cup \operatorname{pal}(\mathcal{E}_3)$, $0 \notin \operatorname{pal}(\mathcal{E}_1) \cup \operatorname{pal}(\mathcal{E}_3)$, and $2s \notin \operatorname{pal}(\mathcal{E}_1) \cup \operatorname{pal}(\mathcal{E}_2)$.
+  \item Furthermore, $\operatorname{pal}(\mathcal{E}_1)$ is completely disjoint from $\operatorname{pal}(\mathcal{E}_2)$ and from $\operatorname{pal}(\mathcal{E}_3)$.
+\end{enumerate}
+
+\paragraph{Coloring $\mathcal{E}_1, \mathcal{E}_2, \mathcal{E}_3$.}
+Order the paths of $\mathcal{E}_i$ so the root edge $e_i$ of $H_i$ is first.
+\begin{itemize}[nosep]
+  \item Color $\mathcal{E}_1$ cyclically using $G_2 \cup G_3 = \{s, s+1, \dots, 2s-1\}$, starting with $s$ on $e_1$. Each color in $G_2 \cup G_3$ receives $\floor{e_1/s}$ or $\ceil{e_1/s}$ edges, so the remaining capacities in $G_2 \cup G_3$ sum to $R_{G_{23}} = s q - e_1$ and differ by at most $1$.
+  \item Color $\mathcal{E}_2$ by assigning color $0 \in G_0$ to positions $t \equiv 0 \pmod s$ (giving $l_0 = \ceil{e_2/s}$ edges, including $e_2$) and cycling the remaining $e_2 - l_0$ edges through $G_1 = \{1, \dots, s-1\}$.
+  \item Color $\mathcal{E}_3$ by assigning color $2s \in G_4$ to positions $t \equiv 0 \pmod s$ (giving $l_4 = \ceil{e_3/s}$ edges, including $e_3$) and continuing the same cyclic cursor through $G_1$ for the remaining $e_3 - l_4$ edges.
+\end{itemize}
+Because $s \ge 2$, consecutive edges in each $\mathcal{E}_i$ receive distinct colors. The remaining capacities are
+\[
+  R_0 = q - l_0, \qquad R_4 = q - l_4, \qquad R_{G_1} = (s-1)q - (e_2 - l_0) - (e_3 - l_4), \qquad R_{G_{23}} = s q - e_1,
+\]
+with individual remaining capacities within $G_1$ differing by at most $1$, and within $G_2 \cup G_3$ differing by at most $1$.
+
+\paragraph{Closed-form allocation for $\mathcal{O}_1, \mathcal{O}_2, \mathcal{O}_3$.}
+Recall the \emph{balanced group fill}: given a color group $G$ of size $t$ whose individual remaining capacities $r_c$ sum to $R$ and differ by at most $1$, repeatedly assigning one unit to a color $c \in G$ of maximum current $r_c$ subject to per-color cap $\gamma$ allocates exactly $\min(\text{need}, R, t\gamma)$ units and leaves the updated remaining capacities in $G$ still differing by at most $1$. We allocate counts for $\mathcal{O}_1, \mathcal{O}_2, \mathcal{O}_3$ in three closed-form steps:
+\begin{enumerate}[label=\textbf{Step~\arabic*.},leftmargin=4.2em]
+  \item \emph{Allocate $\mathcal{O}_1$ into $G_1$, then $G_4$ and $G_0$:} Apply balanced group fill to allocate $\mathrm{alloc}_{G_1} = \min(o_1, R_{G_1}, (s-1)c_1)$ units into $G_1$, leaving $n_1 = o_1 - \mathrm{alloc}_{G_1}$. Define
+  \[
+    L = \max(0,\, n_1 - \min(R_0, c_1)), \qquad U = \min(n_1, R_4, c_1),
+  \]
+  and set
+  \[
+    t_4 = \min\big(U,\, \max(L,\, R_4 - c_2)\big), \qquad t_0 = n_1 - t_4.
+  \]
+  Assign $t_4$ units of $\mathcal{O}_1$ to color $2s \in G_4$ and $t_0$ units to color $0 \in G_0$.
+  \item \emph{Allocate $\mathcal{O}_2$ into $G_4$, then $G_2 \cup G_3$:} Assign $t_{4,2} = \min(o_2, R_4 - t_4, c_2)$ units to $G_4$, and apply balanced group fill to allocate $n_2 = o_2 - t_{4,2}$ units into $G_2 \cup G_3$ with per-color cap $c_2$.
+  \item \emph{Allocate $\mathcal{O}_3$ into $G_0$, then $G_2 \cup G_3$:} Assign $t_{0,3} = \min(o_3, R_0 - t_0, c_3)$ units to $G_0$, and use balanced group fill to allocate $n_3 = o_3 - t_{0,3}$ units into $G_2 \cup G_3$ with per-color cap $c_3$.
+\end{enumerate}
+Finally, color each $\mathcal{O}_i$ with its assigned exact counts via the Even--Odd Slot Lemma (Lemma~\ref{lem:slot}).
+
+\begin{proposition}[Universal Validity of the Odd-$k$ Allocation]\label{prop:odd-valid}
+For every $s \ge 2$, $q \ge 3$, and every integer triple $(m_1, m_2, m_3)$ with $m_1 \ge m_2 \ge m_3 \ge 0$, $2m_1 \le m_1 + m_2 + m_3 + 1$, and $m = m_1 + m_2 + m_3 \le (2s + 1)q$:
+\begin{enumerate}[label=(\roman*),nosep]
+  \item $R_0, R_4, R_{G_1}, R_{G_{23}} \ge 0$;
+  \item $L \le U$, so $0 \le t_4 \le \min(R_4, c_1)$ and $0 \le t_0 \le \min(R_0, c_1)$;
+  \item $o_2 \le \min(R_4 - t_4, c_2) + R_{G_{23}}$;
+  \item $o_3 \le \min(R_0 - t_0, c_3) + R_{G_{23}}$ and $o_2 + o_3 \le \min(R_4 - t_4, c_2) + \min(R_0 - t_0, c_3) + R_{G_{23}}$.
+\end{enumerate}
+Since $s c_2 \ge 2 c_2 \ge o_2$ and $s c_3 \ge 2 c_3 \ge o_3$, the balanced group fills in Steps~2 and~3 succeed completely, yielding a proper coloring of every $\mathcal{O}_i$ with every color class of size at most $q$.
+\end{proposition}
+
+\begin{proof}
+All inequalities are elementary integer consequences of $2m_1 \le m + 1$, $m_1 \ge m_2 \ge m_3 \ge 0$, $m \le (2s+1)q$, $s \ge 2$, and $q \ge 3$; every step has also been mechanically verified in Lean~4. We record the sharp inequalities underlying each item.
+
+\smallskip\noindent\emph{(i) Nonnegativity.}
+From $4e_1 \le 2m_1 + 2 \le m + 3 \le (2s+1)q + 3 \le 4sq$ (since $2q \le sq$ and $q \ge 3$), we have $e_1 \le sq$, hence $R_{G_{23}} \ge 0$ and $e_3 \le e_2 \le e_1 \le sq$, giving $l_0, l_4 \le q$ and $R_0, R_4 \ge 0$. Since $3(m_2 + m_3) \le 2m$, we have $6(e_2 + e_3) \le 2(2s+1)q + 6 \le 6sq$, so $e_2 + e_3 \le sq$. Using $s l_0 \ge e_2$ and $s l_4 \ge e_3$, we obtain $s((e_2 - l_0) + (e_3 - l_4)) \le (s-1)(e_2 + e_3) \le s(s-1)q$, so $R_{G_1} \ge 0$.
+
+\smallskip\noindent\emph{(ii) Step~1 ($L \le U$).}
+Note that $L \le U \iff n_1 \le \min(R_0, c_1) + \min(R_4, c_1) \iff o_1 \le \mathrm{alloc}_{G_1} + \min(R_0, c_1) + \min(R_4, c_1)$, which reduces to verifying the four bounds:
+\begin{itemize}[nosep]
+  \item $o_1 \le R_{G_1} + R_0 + R_4 = (s+1)q - e_2 - e_3$: holds since $2(o_1 + e_2 + e_3) \le m + 2 \le (2s+1)q + q = 2(s+1)q$.
+  \item $\floor{o_1/2} \le R_4 + R_{G_1} = sq - (e_2 - l_0) - e_3$: multiplying by $12s$ and using $s(e_2 - l_0) \le (s-1)e_2$ and $m_2 \ge m_3$ gives
+  \begin{align*}
+    12s(\floor{o_1/2} + (e_2 - l_0) + e_3) &\le 3s m_1 + 3(2s-1)(m_2 + m_3) + 12s - 6 \\
+    &\le (5s-2)m + 12s - 6 \le 12s^2 q,
+  \end{align*}
+  because $12s^2 q - (5s-2)(2s+1)q - (12s-6) = (2s^2 - s + 2)q - 12s + 6 \ge 6(s-2)^2 + 9(s-2) + 6 > 0$.
+  \item $\floor{o_1/2} \le R_0 + R_{G_1} = sq - e_2 - (e_3 - l_4)$: for $s = 2$, $4(\floor{o_1/2} + e_2 + \floor{e_3/2}) \le m + m_2 + 3 \le \frac{3}{2}m + 3 < 8q + 4$, forcing $\le 2q$. For $s \ge 3$, multiplying by $24s$ and using $3(m_2+m_3) \le 2m$ and $2m_2 \le m$ gives
+  \[
+    24s(\floor{o_1/2} + e_2 + (e_3 - l_4)) \le (10s - 2)(2s + 1)q + 24s - 12 \le 24s^2 q,
+  \]
+  since $(4s^2 - 6s + 2)q - (24s - 12) \ge 12s^2 - 42s + 18 = 6(2s - 1)(s - 3) \ge 0$.
+  \item When $s = 2$ (the only case where $(s-1)c_1$ can be $< o_1$), $\floor{o_1/2} \le R_0 + R_4$: indeed $4(\floor{o_1/2} + l_0 + l_4) \le m + 6 \le 5q + 6 \le 8q + 3$ for all $q \ge 1$.
+\end{itemize}
+
+\smallskip\noindent\emph{(iii) and (iv) Steps~2 and~3.}
+Notice first that $3m + 5 \le 3(2s+1)q + 5 = 6sq + 3q + 5 < 8sq + 8$ for all $s \ge 2, q \ge 0$. Since each of $8(\floor{o_2/2} + e_1)$, $8(o_3 + e_1)$, and $8(e_1 + \floor{o_2/2} + \floor{o_3/2})$ is at most $3m + 5$, we immediately get
+\begin{equation}\label{eq:shared-c}
+  \floor{o_2/2} + e_1 \le sq, \qquad o_3 + e_1 \le sq, \qquad e_1 + \floor{o_2/2} + \floor{o_3/2} \le sq.
+\end{equation}
+The middle bound in~\eqref{eq:shared-c} directly proves $o_3 \le R_{G_{23}} \le \min(R_0 - t_0, c_3) + R_{G_{23}}$.
+
+For~(iii), if $c_2 \le R_4 - t_4$, then $\floor{o_2/2} + e_1 \le sq$ implies $o_2 \le c_2 + R_{G_{23}}$. Otherwise $R_4 - t_4 < c_2$, which forces $t_4 = L = n_1 - \min(R_0, c_1)$ (since $L \le U$), and $o_2 + t_4 \le R_4 + R_{G_{23}}$ reduces to three bounds (all verified by the same linear combinations as above):
+\begin{itemize}[nosep]
+  \item $o_2 + e_1 + l_4 \le (s+1)q$: $2s(o_2 + e_1 + l_4) \le s(m_1 + m_2 + 1) + m_3 + 2s - 1 \le sm + 3s - 1 < 2s((s+1)q + 1)$.
+  \item $\floor{o_1/2} + e_1 + (e_2 - l_0) + o_2 + e_3 \le 2sq$: for $s = 2$, $4(\cdot) \le 3m_1 + 3m_2 + 2m_3 + 5 \le 15q + 5 \le 16q + 3$; for $s \ge 3$, $8s(\cdot) \le (7s-2)(2s+1)q + 10s - 4 \le 16s^2 q$ since $(2s^2 - 3s + 2)q - (10s - 4) \ge 6(s-3)^2 + 17(s-3) + 7 > 0$.
+  \item For $s = 2$: $\floor{o_1/2} + e_1 + o_2 + l_0 + l_4 \le 4q$, because $4(\floor{o_1/2} + e_1) \le 3m_1 + 1$, $4(o_2 + l_0) \le 3m_2 + 2$, and $4l_4 \le m_3 + 3$, summing to $\le 3m + 6 \le 15q + 6 \le 16q + 3$ for all $q \ge 3$.
+\end{itemize}
+(When $\mathrm{alloc}_{G_1} = R_{G_1}$ and $\min(R_0, c_1) = R_0$, the inequality is simply the total capacity identity $R_0 + R_4 + R_{G_1} + R_{G_{23}} = (2s+1)q - e_1 - e_2 - e_3 \ge o_1 + o_2 + o_3$.)
+
+Finally, for the joint bound $o_2 + o_3 \le \min(R_4 - t_4, c_2) + \min(R_0 - t_0, c_3) + R_{G_{23}}$ in~(iv), we check the four combinations of the two minima:
+\begin{itemize}[nosep]
+  \item \emph{Both hit caps $(c_2, c_3)$:} immediate from the third inequality of~\eqref{eq:shared-c}.
+  \item \emph{Both hit residuals $(R_4 - t_4, R_0 - t_0)$:} using $t_4 + t_0 = n_1$, we need $o_2 + o_3 + n_1 \le R_4 + R_0 + R_{G_{23}}$. If $\mathrm{alloc}_{G_1} = R_{G_1}$, this is the exact total capacity identity. If $\mathrm{alloc}_{G_1} = o_1$ ($n_1 = 0$), we check $6s(o_2 + o_3 + e_1 + l_0 + l_4) \le (3s + 2)(2s + 1)q + 15s - 6 < 6s((s+2)q + 1)$ since $(5s-2)q - 9s + 6 \ge 6s > 0$. If $s = 2$ and $\mathrm{alloc}_{G_1} = c_1$, $4(\floor{o_1/2} + e_1 + o_2 + l_0 + o_3 + l_4) \le (3m_1+1) + (3m_2+2) + (3m_3+2) = 3m + 5 \le 15q + 5 \le 16q + 3$.
+  \item \emph{Mixed $(c_2, R_0 - t_0)$ with $R_4 - t_4 > c_2$:} by definition of $t_4$, we must have $t_4 = U = \min(n_1, R_4, c_1)$, so either $t_4 = n_1$ ($t_0 = 0$) or $t_4 = c_1$. When $t_0 = 0$, $4s(\floor{o_2/2} + o_3 + e_1 + l_0) \le 2sm + 6s - 2 < 4s((s+1)q + 1)$. When $t_4 = c_1$ and $\mathrm{alloc}_{G_1} = R_{G_1}$ (the only case with $t_0 > 0$), $12s(\floor{o_1/2} + e_1 + \floor{o_2/2} + e_2 + o_3 + (e_3 - l_4)) \le (10s - 2)(2s + 1)q + 15s - 6 \le 24s^2 q$ for $s \ge 3$ (and for $s = 2$, $4(\cdot) \le 3m + 5 \le 15q + 5 \le 16q + 3$).
+  \item \emph{Mixed $(R_4 - t_4, c_3)$ with $R_4 - t_4 < c_2$ and $R_0 - t_0 > c_3$:} then $t_4 = L$ and $t_0 = \min(R_0, c_1) = c_1$. When $t_4 = 0$, $4s(o_2 + \floor{o_3/2} + e_1 + l_4) \le 2sm + 6s - 2 < 4s((s+1)q + 1)$. When $\mathrm{alloc}_{G_1} = R_{G_1}$, $8s(\floor{o_1/2} + e_1 + o_2 + (e_2 - l_0) + \floor{o_3/2} + e_3) \le (7s - 2)(2s + 1)q + 10s - 4 \le 16s^2 q$ for $s \ge 3$ (and $4(\cdot) \le 3m + 5 \le 16q + 3$ for $s = 2$).
+\end{itemize}
+All four items hold unconditionally.
+\end{proof}
+
+% ============================================================================
+\section{Semidyadic Closure via Top-Down Path Gluing}\label{sec:closure}
+% ============================================================================
+
+We now prove that both the even-$k$ coloring and the odd-$k$ coloring generate all of $\Qset(T)$ under semidyadic closure.
+
+\begin{proposition}[Path-Decomposition Semidyadic Closure]\label{prop:closure}
+Let $E(H) = B_0 \sqcup \dots \sqcup B_{k-1}$ be the edge-coloring produced in Section~\ref{sec:odd} (for either even $k = 2s \ge 4$ or odd $k = 2s + 1 \ge 5$), and let $Q = \overline{\bigcup_{c=0}^{k-1} \Qset(\chi_{B_c})}$. Then $Q = \Qset(T)$.
+\end{proposition}
+
+\begin{proof}
+In both constructions, $E(H)$ decomposes into edge-disjoint directed paths $P_0, P_1, \dots, P_p$ rooted at a vertex $r^*$ ($r^* = r_0$ is a leaf of $H$ for even $k$, and $r^* = v^*$ is the centroid of $H$ for odd $k$). Every path $P = (v_0, v_1, \dots, v_L)$ carries a palette $\operatorname{pal}(P) \subseteq \{0, \dots, k-1\}$, is properly colored along its edges from $\operatorname{pal}(P)$, and terminates at a vertex $v_L$ with $\deg_H(v_L) \le 2$ (hence incident to at least one pendant leaf of $T$; fix one such pendant leaf $\ell(P)$ as the \emph{bottom leaf} of $P$). Furthermore, whenever a child path $P'$ attaches to a parent path $P$ at an internal or bottom vertex of $P$, we have $\operatorname{pal}(P') \cap \operatorname{pal}(P) = \emptyset$.
+
+For any path $P = (v_0, v_1, \dots, v_L)$ and each internal vertex $v_t$ ($1 \le t \le L-1$), define its \emph{side guide leaf} $x_t$ to be the pendant leaf at $v_t$ if $\deg_H(v_t) = 2$, or the bottom leaf $\ell(P'_t)$ of the child path $P'_t$ attached at $v_t$ if $\deg_H(v_t) = 3$. At $v_L$, define $x_L = \ell(P)$ and let $x_{L+1}$ be either the second pendant leaf at $v_L$ (if $\deg_H(v_L) = 1$) or the bottom leaf $\ell(P'_L)$ of the flipped child path $P'_L$ attached at $v_L$ (if $\deg_H(v_L) = 2$). Note that in every case, the path in $T$ from $v_t$ to $x_t$ ($1 \le t \le L$) and from $v_L$ to $x_{L+1}$ uses \emph{zero} edges of $\operatorname{pal}(P)$.
+
+\paragraph{Claim 1 (Single-Path Caterpillar Closure).}
+\emph{For any path $P = (v_0, \dots, v_L)$ with first edge $e_1 = (v_0, v_1)$, suppose $z_1, z_2 \in X$ lie in the two distinct branches of $v_0$ outside $P$ such that the path $P_T(v_0, z_1)$ avoids all colors of $\operatorname{pal}(P)$ and the path $P_T(v_0, z_2)$ avoids the single color $c(e_1)$. Setting $Y_P = \{z_2, z_1, x_1, \dots, x_L, x_{L+1}\}$, we have $\Qset(T|_{Y_P}) \subseteq Q$.}
+
+\smallskip\noindent\emph{Proof of Claim~1.}
+Write $y_0 = z_2$, $y_1 = z_1$, and $y_{t+1} = x_t$ for $1 \le t \le L+1$. For each edge $e_t = (v_{t-1}, v_t)$ ($1 \le t \le L$) of color $c = c(e_t) \in \operatorname{pal}(P)$, consider the quartet $q_t = y_{t-1} y_t \mid y_{t+1} y_{t+2}$.
+\begin{itemize}[nosep]
+  \item On the $v_t$-side of $e_t$: $P_T(v_t, y_{t+1})$ avoids $\operatorname{pal}(P)$, and $P_T(v_t, y_{t+2})$ either avoids $\operatorname{pal}(P)$ (when $t = L$) or traverses $e_{t+1}$ (of color $\neq c$ since $P$ is properly colored) followed by $P_T(v_{t+1}, x_{t+1})$ avoiding $\operatorname{pal}(P)$. Thus $y_{t+1}$ and $y_{t+2}$ lie in the same component of $T - B_c$.
+  \item On the $v_{t-1}$-side of $e_t$: when $t = 1$, both $P_T(v_0, z_2)$ and $P_T(v_0, z_1)$ avoid $c(e_1) = c$. When $t = 2$, $P_T(v_1, x_1)$ avoids $\operatorname{pal}(P)$, and $P_T(v_1, z_1)$ traverses $e_1$ (color $\neq c(e_2)$) followed by $P_T(v_0, z_1)$ avoiding $\operatorname{pal}(P)$. When $t \ge 3$, $P_T(v_{t-1}, x_{t-1})$ avoids $\operatorname{pal}(P)$ and $P_T(v_{t-1}, x_{t-2})$ traverses $e_{t-1}$ (color $\neq c$) followed by $P_T(v_{t-2}, x_{t-2})$ avoiding $\operatorname{pal}(P)$.
+\end{itemize}
+Hence $q_t \in \Qset(\chi_{B_c}) \subseteq Q$ for all $1 \le t \le L$. By Lemma~\ref{lem:cat}, $\Qset(T|_{Y_P}) \subseteq Q$.
+
+\paragraph{Top-down induction on the tree of paths.}
+Order the non-root paths in breadth-first (top-down) order so every child path appears after its parent. For each stage $j \ge 0$, let $H^{(j)}$ be the connected subtree of $H$ formed by the initial base paths and the first $j$ child paths, and let $Y^{(j)} \subseteq X$ be the set of all guide leaves attached to $H^{(j)}$ (i.e., for each vertex $v \in V(H^{(j)})$ and each branch of $T$ leaving $H^{(j)}$ at $v$, include its pendant leaf or the bottom leaf $\ell(P')$ of the unadded child path $P'$ starting along that branch). We prove $\Qset(T|_{Y^{(j)}}) \subseteq Q$ by induction on $j$.
+
+\smallskip\noindent\emph{Base case $j = 0$.}
+\begin{itemize}[nosep]
+  \item \emph{Even $k$:} Let $H^{(0)} = P_0$ (the root path starting at leaf $r_0$ of $H$). Taking $z_1, z_2$ to be the two pendant leaves directly at $r_0$ (paths of length $0$), Claim~1 gives $\Qset(T|_{Y^{(0)}}) = \Qset(T|_{Y_{P_0}}) \subseteq Q$.
+  \item \emph{Odd $k$:} Let $H^{(0)}$ be the union of the root paths $P^{(1)}, P^{(2)}, (P^{(3)})$ of the branches at centroid $v^*$. If $\deg_H(v^*) = 2$ (so $H_3 = \emptyset$ and $v^*$ carries a pendant leaf $x^*$), apply Claim~1 to $P^{(1)}$ with $(z_1, z_2) = (\ell(P^{(2)}), x^*)$ (by~(P3), $\operatorname{pal}(\mathcal{E}_1) \cap \operatorname{pal}(\mathcal{E}_2) = \emptyset$) and to $P^{(2)}$ with $(z_1, z_2) = (\ell(P^{(1)}), x^*)$. Both closures lie in $Q$ and share $\{x^*, \ell(P^{(1)}), \ell(P^{(2)})\}$ across the three branches at $v^*$, so Lemma~\ref{lem:glue} gives $\Qset(T|_{Y^{(0)}}) \subseteq Q$.
+
+  If $\deg_H(v^*) = 3$, let $\ell_i = \ell(P^{(i)})$ ($i = 1, 2, 3$). By~(P2)--(P3):
+  \begin{itemize}[nosep]
+    \item for $P^{(1)}$: $P_T(v^*, \ell_2) \subseteq \mathcal{E}_2$ avoids all of $\operatorname{pal}(\mathcal{E}_1)$, and $P_T(v^*, \ell_3) \subseteq \mathcal{E}_3$ avoids $c(e_1) = s$;
+    \item for $P^{(2)}$: $P_T(v^*, \ell_1) \subseteq \mathcal{E}_1$ avoids all of $\operatorname{pal}(\mathcal{E}_2)$, and $P_T(v^*, \ell_3) \subseteq \mathcal{E}_3$ avoids $c(e_2) = 0$;
+    \item for $P^{(3)}$: $P_T(v^*, \ell_1) \subseteq \mathcal{E}_1$ avoids all of $\operatorname{pal}(\mathcal{E}_3)$, and $P_T(v^*, \ell_2) \subseteq \mathcal{E}_2$ avoids $c(e_3) = 2s$.
+  \end{itemize}
+  Thus Claim~1 yields $\Qset(T|_{Y(P^{(i)})}) \subseteq Q$ for $i = 1, 2, 3$. Gluing $Y(P^{(1)})$ with $Y(P^{(2)})$ at $v^*$ via Lemma~\ref{lem:glue} (shared triple $\{\ell_1, \ell_2, \ell_3\}$), and then gluing the result with $Y(P^{(3)})$ at $v^*$ via Lemma~\ref{lem:glue} (again sharing $\{\ell_1, \ell_2, \ell_3\}$), gives $\Qset(T|_{Y^{(0)}}) \subseteq Q$.
+\end{itemize}
+
+\smallskip\noindent\emph{Inductive step $j - 1 \Rightarrow j$.}
+Suppose $\Qset(T|_{Y^{(j-1)}}) \subseteq Q$, and add the next child path $P = P_j = (v_0, v_1, \dots, v_L)$ attaching at $v_0 \in V(H^{(j-1)})$ to its parent path $P_{\mathrm{par}} \subseteq H^{(j-1)}$. Note that $\ell(P) \in Y^{(j-1)}$ already. We exhibit two leaves $z_1, z_2 \in Y^{(j-1)}$ in the two other branches of $v_0$ satisfying the hypotheses of Claim~1:
+\begin{itemize}[nosep]
+  \item \emph{Choice of $z_1$:} If $v_0$ is an interior vertex of $P_{\mathrm{par}}$, walk down $P_{\mathrm{par}}$ from $v_0$ to its bottom leaf $z_1 = \ell(P_{\mathrm{par}}) \in Y^{(j-1)}$; since $\operatorname{pal}(P_{\mathrm{par}}) \cap \operatorname{pal}(P) = \emptyset$, this path avoids all of $\operatorname{pal}(P)$. If $v_0$ is the bottom vertex of $P_{\mathrm{par}}$ (so $\deg_H(v_0) = 2$ and $P$ flipped parity at $v_0$), take $z_1$ to be the pendant leaf of $T$ directly at $v_0$ (length $0$, clearly in $Y^{(j-1)}$).
+  \item \emph{Choice of $z_2$:} If $\deg_H(v_0) = 2$, walk \emph{up} $P_{\mathrm{par}}$ from $v_0$ to its top vertex $u_0$; if $v_0$ is an interior vertex of $P_{\mathrm{par}}$, also walk \emph{up} $P_{\mathrm{par}}$ from $v_0$ to its top vertex $u_0$. Along $P_{\mathrm{par}}$, zero edges of $\operatorname{pal}(P)$ occur. Now continue from $u_0$ according to the three possibilities for $u_0$:
+  \begin{enumerate}[label=\arabic*.,nosep]
+    \item $u_0 = r_0$ (leaf of $H$, even $k$): take $z_2 \in Y^{(0)} \subseteq Y^{(j-1)}$ to be a pendant leaf directly at $r_0$.
+    \item $u_0 = v^*$ (centroid, odd $k$, so $P_{\mathrm{par}} = P^{(i)}$ and $P \subseteq \mathcal{O}_i$): if $\deg_H(v^*) = 2$, take $z_2 = x^* \in Y^{(0)}$ directly at $v^*$. If $\deg_H(v^*) = 3$, check $c = c(e_1) \in \operatorname{pal}(\mathcal{O}_i)$:
+      \begin{itemize}[nosep]
+        \item If $c \notin \operatorname{pal}(\mathcal{E}_a)$ for some branch $a \neq i$, walk down $P^{(a)}$ to $z_2 = \ell_a \in Y^{(0)}$ (this covers every color except $c \in G_1$ when $i = 1$).
+        \item If $i = 1$ and $c \in G_1$: the root edge $e_2 = (v^*, w_2)$ of $P^{(2)}$ has color $0 \notin G_1$. Step along $e_2$ to $w_2 \in V(P^{(2)})$; its side guide leaf $y(w_2) \in Y^{(0)}$ is reached either directly as a pendant leaf at $w_2$ or down a child path in $\mathcal{O}_2$ (whose palette $G_2 \cup G_3 \cup G_4$ is disjoint from $G_1$!). Thus $z_2 = y(w_2) \in Y^{(0)}$ avoids $c$.
+      \end{itemize}
+    \item $u_0$ lies on the grandparent path $P_{\mathrm{gp}} \subseteq H^{(j-1)}$ (same parity class as $P$): if $\deg_H(u_0) = 2$, take $z_2 \in Y^{(j-1)}$ to be the pendant leaf at $u_0$. Otherwise $u_0$ has two incident edges on $P_{\mathrm{gp}}$ of \emph{distinct} colors (as $P_{\mathrm{gp}}$ is properly colored); at least one of them, say $(u_0, u_1)$, has color $\neq c(e_1)$. Step to $u_1 \in V(P_{\mathrm{gp}})$. If $u_1$ is not the top vertex of $P_{\mathrm{gp}}$, take $z_2 \in Y^{(j-1)}$ to be the side guide leaf of $u_1$ (either a pendant leaf at $u_1$ or the bottom leaf of an opposite-parity child path—avoiding $\operatorname{pal}(P)$!). If $u_1$ is the top vertex of $P_{\mathrm{gp}}$, then $u_1$ lies on either $r_0$, $v^*$, or the great-grandparent path $P_{\mathrm{ggp}}$ (opposite parity to $P$): walking down $P_{\mathrm{ggp}}$ to $\ell(P_{\mathrm{ggp}}) \in Y^{(j-1)}$ (or taking the pendant leaf at $r_0$ or appropriate branch at $v^*$, where $u_1 = v^*$ means $P_{\mathrm{gp}} = P^{(i)}$ and $P \subseteq \mathcal{E}_i$, so $\operatorname{pal}(\mathcal{E}_i)$ is disjoint from at least one other branch $\mathcal{E}_a$ except when $c(e_1) \in G_1$ and $i \in \{2,3\}$, in which case $\operatorname{pal}(\mathcal{E}_1) = G_2 \cup G_3$ avoids $G_1$ completely!) yields $z_2 \in Y^{(j-1)}$ avoiding $c(e_1)$.
+  \end{enumerate}
+\end{itemize}
+By Claim~1, $\Qset(T|_{Y_P}) \subseteq Q$. Since $Y^{(j-1)} \cap Y_P$ contains $\{z_1, z_2, \ell(P)\}$ in the three distinct branches at $v_0$, and $Y^{(j)} = Y^{(j-1)} \cup Y_P$, Lemma~\ref{lem:glue} yields $\Qset(T|_{Y^{(j)}}) \subseteq Q$.
+
+When all paths have been added, $H^{(p)} = H$, so every edge leaving $H^{(p)}$ is a pendant edge of $T$ and $Y^{(p)} = X$. Hence $Q = \Qset(T)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main} and Corollary~\ref{cor:eq4}]
+For $r \ge 4$ and $n \ge 3r + 1$, let $m = n - 3$, $q = r - 1 \ge 3$, and $k = \ceil{m/q} \ge 4$. Whether $k$ is even ($k = 2s$, $s \ge 2$) or odd ($k = 2s + 1$, $s \ge 2$), Section~\ref{sec:odd} and Proposition~\ref{prop:odd-valid} partition $\Eint(T)$ in $O(n)$ time into $k$ matchings $B_0, \dots, B_{k-1}$ of $H(T)$ with $|B_c| \le q = r - 1$, so each displayed character $\chi_{B_c}$ has $|B_c| + 1 \le r$ states. By Proposition~\ref{prop:closure}, the semidyadic closure of $\bigcup_{c=0}^{k-1} \Qset(\chi_{B_c})$ equals $\Qset(T)$, so $\{\chi_{B_0}, \dots, \chi_{B_{k-1}}\}$ defines $T$. Combining this with the lower bound $n_r \ge 3r + 1$ of~\cite[Proposition~6.1]{LiLong2026} (from the $12$-leaf snowflake obstruction of~\cite{HuberLinzMoultonSemple2024}) establishes $n_r = 3r + 1$.
+
+For Corollary~\ref{cor:eq4}, the even-$k$ construction with $k = 4$ ($s = 2$) applies to every $m \ge 1$ and yields $|B_0|, |B_1| \in \{\floor{\ceil{m/2}/2}, \ceil{\ceil{m/2}/2}\}$ and $|B_2|, |B_3| \in \{\floor{\floor{m/2}/2}, \ceil{\floor{m/2}/2}\}$, i.e., $|B_c| \in \{\floor{m/4}, \ceil{m/4}\}$ for every $c \in \{0,1,2,3\}$.
+\end{proof}
+
+% ============================================================================
+\section{Logarithmic Obstruction to Bounded-Degree Conflict Graphs}\label{sec:p72}
+% ============================================================================
+
+We now prove Theorem~\ref{thm:p72}, refuting Problem~7.2 of~\cite{LiLong2026}. Recall from~\cite[Definition~2.3]{LiLong2026} that for an edge-quartet certificate $Q = \{q_e : e \in \Eint(T)\}$ with $q_e = a_e b_e \mid c_e d_e$, the \emph{same-side support} of $e$ is
+\[
+  S(e) \;=\; \Eint\big(P_T(a_e, b_e) \cup P_T(c_e, d_e)\big),
+\]
+and the conflict graph $\Gamma(Q)$ has vertex set $\Eint(T)$ with distinct $e, f$ adjacent whenever $f \in S(e)$ or $e \in S(f)$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:p72}]
+For any integer $h \ge 1$, let $B_h$ denote the rooted full binary tree of height $h$, having $2^{h+1} - 1$ edges (counting its root edge) and $2^h$ leaves, each at distance exactly $h$ below the root vertex of $B_h$. Construct the internal tree $H_h$ by taking a central edge $e^* = (u, v)$ and attaching two copies of $B_h$ to $u$ and two copies of $B_h$ to $v$. Every vertex of $H_h$ has degree $3$ except the $4 \cdot 2^h = 2^{h+2}$ leaves of $H_h$, which have degree $1$. Let $T_h$ be the corresponding binary phylogenetic tree obtained by attaching two pendant leaves to each leaf of $H_h$. Then
+\[
+  m \;=\; |E(H_h)| \;=\; 1 + 4(2^{h+1} - 1) \;=\; 2^{h+3} - 3, \qquad n \;=\; m + 3 \;=\; 2^{h+3}.
+\]
+Let $Q = \{q_e : e \in \Eint(T_h)\}$ be \emph{any} edge-quartet certificate for $T_h$ (not even required to be linked), and write $q_{e^*} = a b \mid c d$ where $a, b$ lie in the two branches attached to $u$ (away from $v$) and $c, d$ lie in the two branches attached to $v$ (away from $u$). Since no vertex of $H_h$ at distance $\le h$ from $\{u, v\}$ has degree $\le 2$ in $H_h$, every leaf of $T_h$ in each of the four branches is attached to a leaf of $H_h$ at internal-edge distance $h + 1$ from $u$ (respectively $v$). Because $a$ and $b$ lie in distinct branches at $u$, the path $P_{T_h}(a, b)$ passes through $u$ and therefore contains exactly $2(h + 1)$ internal edges of $H_h$; similarly $P_{T_h}(c, d)$ contains exactly $2(h + 1)$ internal edges of $H_h$, disjoint from those of $P_{T_h}(a, b)$ and not containing $e^*$. Thus
+\[
+  |S(e^*)| \;=\; 4(h + 1).
+\]
+By definition of $\Gamma(Q)$, $e^*$ is adjacent to every edge in $S(e^*)$, so
+\[
+  \Delta(\Gamma(Q)) \;\ge\; \deg_{\Gamma(Q)}(e^*) \;\ge\; |S(e^*)| \;=\; 4(h + 1) \;=\; 4\log_2(m + 3) - 8. \qedhere
+\]
+\end{proof}
+
+% ============================================================================
+\section{Formal Verification and Computational Validation}
+% ============================================================================
+
+To provide independent assurance of all arithmetic and combinatorial steps—especially the exact integer inequalities for the closed-form odd-$k$ allocation in Proposition~\ref{prop:odd-valid}—we formalized the core results in Lean~4.36.0 (without external libraries) and wrote an independent Python verification suite:
+\begin{itemize}[nosep]
+  \item \texttt{lean/BalancedPathColoring.lean} proves Lemma~\ref{lem:balance} universally over arbitrary finite rooted binary subtrees \texttt{BTree}, Lemma~\ref{lem:slot} (\texttt{even\_odd\_slot\_proper}), the even-$k$ capacity bound (\texttt{even\_k\_capacity}), the complete odd-$k$ closed-form interval-clamp capacity theorem (\texttt{odd\_k\_explicit\_waterfill\_valid}) universally for all $s \ge 2$, $q \ge 3$, and all centroid-balanced triples $(m_1, m_2, m_3)$, the threshold reduction (\texttt{threshold\_reduction}), and the balanced double-binary tree depth bound (\texttt{problem\_7\_2\_refutation}).
+  \item \texttt{lean/QuartetClosure.lean} proves the soundness of semidyadic closure on arbitrary compatible split systems (\texttt{semidyadic\_sound}) and the universal caterpillar closure theorem (Lemma~\ref{lem:cat}, \texttt{caterpillar\_closure}).
+  \item \texttt{code/verify\_threshold.py} executes the linear-time construction end to end, verifying exact equitability and full semidyadic closure $\overline{Q_0} = \Qset(T)$ across all $148$ non-isomorphic binary phylogenetic trees on $4 \le n \le 13$ leaves, auditing $31{,}837$ tight integer centroid triples for $s \in [2,7]$, $q \in [3,14]$, testing $307$ adversarial and random instances across $r \in \{4,5,6,7,8,10,12\}$ (including the thresholds $n_6 = 19, n_7 = 22, n_8 = 25$ and tight zero-slack odd-$k$ boundaries up to $n = 99$), and confirming $|S(e^*)| = 4(h+1)$ on $T_h$ for $h = 1, \dots, 5$.
+\end{itemize}
+
+\begin{thebibliography}{9}
+
+\bibitem{BordewichSemple2015}
+M.~Bordewich and C.~Semple,
+\emph{Defining a phylogenetic tree with the minimum number of $r$-state characters},
+SIAM J.\ Discrete Math.\ \textbf{29} (2015), 835--853.
+
+\bibitem{HuberLinzMoultonSemple2024}
+K.~T.~Huber, S.~Linz, V.~Moulton, and C.~Semple,
+\emph{Phylogenetic trees defined by at most three characters},
+Electron.\ J.\ Combin.\ \textbf{31} (2024), P4.42.
+
+\bibitem{HuberMoultonSteel2005}
+K.~T.~Huber, V.~Moulton, and M.~Steel,
+\emph{Four characters suffice to convexly define a phylogenetic tree},
+SIAM J.\ Discrete Math.\ \textbf{18} (2005), 835--843.
+
+\bibitem{LiLong2026}
+P.~Li and Y.~Long,
+\emph{An explicit $O(r \log r)$ threshold for attaining the Semple--Steel bound with $r$-state characters},
+arXiv:2606.06905, June 2026.
+
+\bibitem{LongWang2025}
+Y.~Long and T.~Wang,
+\emph{Defining a phylogenetic tree with the minimum number of small-state characters},
+arXiv:2508.15533, August 2025.
+
+\bibitem{SempleSteel2002}
+C.~Semple and M.~Steel,
+\emph{Tree reconstruction from multi-state characters},
+Adv.\ in Appl.\ Math.\ \textbf{28} (2002), 169--184.
+
+\bibitem{SempleSteel2003}
+C.~Semple and M.~Steel,
+\emph{Phylogenetics},
+Oxford Lecture Series in Mathematics and Its Applications, vol.~24, Oxford University Press, 2003.
+
+\bibitem{Steel1992}
+M.~Steel,
+\emph{The complexity of reconstructing trees from qualitative characters and subtrees},
+J.\ Classification \textbf{9} (1992), 91--116.
+
+\bibitem{Wang2026}
+Y.~Wang,
+\emph{The six-state Semple--Steel threshold is $19$},
+Zenodo, doi:10.5281/zenodo.25120741, December 2026.
+
+\end{thebibliography}
+
+\end{document}
