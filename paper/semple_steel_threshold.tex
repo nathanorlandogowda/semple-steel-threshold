@@ -141,7 +141,7 @@ Rules (D1) and (D2) are sound on every phylogenetic tree (indeed, on any compati
 
 We also recall the linked-quartet criterion~\cite{Steel1992,LiLong2026}: a set $Q = \{q_e : e \in \Eint(T)\}$ is a \emph{linked edge-quartet certificate} for $T$ if each $q_e \in \Qset(T)$ distinguishes $e$ (deleting $e$ separates the two pairs of $q_e$), and whenever $e, f \in \Eint(T)$ share an endpoint, $q_e$ and $q_f$ share three leaves and distinguish $e$ and $f$ in the induced $5$-leaf subtree. We record the following elementary closure fact.
 
-\begin{lemma}[Universal Caterpillar Closure]\label{lem:cat}
+\begin{lemma}[Caterpillar Closure]\label{lem:cat}
 Let $Y = \{y_0, y_1, \dots, y_{L+2}\}$ ($L \ge 1$) be the ordered leaf set of a binary caterpillar tree $T_Y$ (so $y_a y_b \mid y_c y_d \in \Qset(T_Y)$ whenever $a < b < c < d$). If $Q$ is semidyadically closed and contains the $L$ consecutive quartets
 \[
   y_t y_{t+1} \mid y_{t+2} y_{t+3} \in Q \qquad (0 \le t \le L - 1),
@@ -310,7 +310,7 @@ Recall the \emph{balanced group fill}: given a color group $G$ of size $t$ whose
 \end{enumerate}
 Finally, color each $\mathcal{O}_i$ with its assigned exact counts via the Even--Odd Slot Lemma (Lemma~\ref{lem:slot}).
 
-\begin{proposition}[Universal Validity of the Odd-$k$ Allocation]\label{prop:odd-valid}
+\begin{proposition}[Validity of the Odd-$k$ Allocation]\label{prop:odd-valid}
 For every $s \ge 2$, $q \ge 3$, and every integer triple $(m_1, m_2, m_3)$ with $m_1 \ge m_2 \ge m_3 \ge 0$, $2m_1 \le m_1 + m_2 + m_3 + 1$, and $m = m_1 + m_2 + m_3 \le (2s + 1)q$:
 \begin{enumerate}[label=(\roman*),nosep]
   \item $R_0, R_4, R_{G_1}, R_{G_{23}} \ge 0$;
@@ -367,7 +367,7 @@ Finally, for the joint bound $o_2 + o_3 \le \min(R_4 - t_4, c_2) + \min(R_0 - t_
   \item \emph{Mixed $(c_2, R_0 - t_0)$ with $R_4 - t_4 > c_2$:} by definition of $t_4$, we must have $t_4 = U = \min(n_1, R_4, c_1)$, so either $t_4 = n_1$ ($t_0 = 0$) or $t_4 = c_1$. When $t_0 = 0$, $4s(\floor{o_2/2} + o_3 + e_1 + l_0) \le 2sm + 6s - 2 < 4s((s+1)q + 1)$. When $t_4 = c_1$ and $\mathrm{alloc}_{G_1} = R_{G_1}$ (the only case with $t_0 > 0$), $12s(\floor{o_1/2} + e_1 + \floor{o_2/2} + e_2 + o_3 + (e_3 - l_4)) \le (10s - 2)(2s + 1)q + 15s - 6 \le 24s^2 q$ for $s \ge 3$ (and for $s = 2$, $4(\cdot) \le 3m + 5 \le 15q + 5 \le 16q + 3$).
   \item \emph{Mixed $(R_4 - t_4, c_3)$ with $R_4 - t_4 < c_2$ and $R_0 - t_0 > c_3$:} then $t_4 = L$ and $t_0 = \min(R_0, c_1) = c_1$. When $t_4 = 0$, $4s(o_2 + \floor{o_3/2} + e_1 + l_4) \le 2sm + 6s - 2 < 4s((s+1)q + 1)$. When $\mathrm{alloc}_{G_1} = R_{G_1}$, $8s(\floor{o_1/2} + e_1 + o_2 + (e_2 - l_0) + \floor{o_3/2} + e_3) \le (7s - 2)(2s + 1)q + 10s - 4 \le 16s^2 q$ for $s \ge 3$ (and $4(\cdot) \le 3m + 5 \le 16q + 3$ for $s = 2$).
 \end{itemize}
-All four items hold unconditionally.
+All four items hold for all admissible parameters.
 \end{proof}
 
 % ============================================================================
@@ -470,10 +470,14 @@ By definition of $\Gamma(Q)$, $e^*$ is adjacent to every edge in $S(e^*)$, so
 
 To provide independent assurance of all arithmetic and combinatorial steps—especially the exact integer inequalities for the closed-form odd-$k$ allocation in Proposition~\ref{prop:odd-valid}—we formalized the core results in Lean~4.36.0 (without external libraries) and wrote an independent Python verification suite:
 \begin{itemize}[nosep]
-  \item \texttt{lean/BalancedPathColoring.lean} proves Lemma~\ref{lem:balance} universally over arbitrary finite rooted binary subtrees \texttt{BTree}, Lemma~\ref{lem:slot} (\texttt{even\_odd\_slot\_proper}), the even-$k$ capacity bound (\texttt{even\_k\_capacity}), the complete odd-$k$ closed-form interval-clamp capacity theorem (\texttt{odd\_k\_explicit\_waterfill\_valid}) universally for all $s \ge 2$, $q \ge 3$, and all centroid-balanced triples $(m_1, m_2, m_3)$, the threshold reduction (\texttt{threshold\_reduction}), and the balanced double-binary tree depth bound (\texttt{problem\_7\_2\_refutation}).
+  \item \texttt{lean/BalancedPathColoring.lean} proves Lemma~\ref{lem:balance} for arbitrary finite rooted binary subtrees \texttt{BTree}, Lemma~\ref{lem:slot} (\texttt{even\_odd\_slot\_proper}), the even-$k$ capacity bound (\texttt{even\_k\_capacity}), the complete odd-$k$ closed-form interval-clamp capacity theorem (\texttt{odd\_k\_explicit\_waterfill\_valid}) universally for all $s \ge 2$, $q \ge 3$, and all centroid-balanced triples $(m_1, m_2, m_3)$, the threshold reduction (\texttt{threshold\_reduction}), and the balanced double-binary tree depth bound (\texttt{problem\_7\_2\_refutation}).
   \item \texttt{lean/QuartetClosure.lean} proves the soundness of semidyadic closure on arbitrary compatible split systems (\texttt{semidyadic\_sound}) and the universal caterpillar closure theorem (Lemma~\ref{lem:cat}, \texttt{caterpillar\_closure}).
   \item \texttt{code/verify\_threshold.py} executes the linear-time construction end to end, verifying exact equitability and full semidyadic closure $\overline{Q_0} = \Qset(T)$ across all $148$ non-isomorphic binary phylogenetic trees on $4 \le n \le 13$ leaves, auditing $31{,}837$ tight integer centroid triples for $s \in [2,7]$, $q \in [3,14]$, testing $307$ adversarial and random instances across $r \in \{4,5,6,7,8,10,12\}$ (including the thresholds $n_6 = 19, n_7 = 22, n_8 = 25$ and tight zero-slack odd-$k$ boundaries up to $n = 99$), and confirming $|S(e^*)| = 4(h+1)$ on $T_h$ for $h = 1, \dots, 5$.
 \end{itemize}
+
+
+\medskip
+\noindent\textbf{Disclosure.} AI tools were used to assist with the computations, verification code, and drafting. The author takes full responsibility for the content.
 
 \begin{thebibliography}{9}
 
